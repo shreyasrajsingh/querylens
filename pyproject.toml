@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "querylens"
+version = "1.0.0"
+description = "Zero-dependency Python CLI and library for CSV/JSONL data profiling, schema drift detection, and SQLite analytics"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Shreyas Raj Singh" }]
+keywords = ["data-engineering", "profiling", "schema-drift", "sqlite", "cli"]
+
+[project.scripts]
+querylens = "querylens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
