@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -29,13 +30,15 @@ def try_parse_number(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return float(value)
+        num = float(value)
+        return num if math.isfinite(num) else None
     if isinstance(value, str):
         stripped = value.strip()
         if not stripped:
             return None
         try:
-            return float(stripped)
+            num = float(stripped)
+            return num if math.isfinite(num) else None
         except ValueError:
             return None
     return None
@@ -49,7 +52,7 @@ def infer_scalar_type(value: Any) -> str:
     if isinstance(value, int):
         return "int"
     if isinstance(value, float):
-        return "float"
+        return "float" if math.isfinite(value) else "string"
     if isinstance(value, str):
         s = value.strip()
         if s.lower() in {"true", "false"}:
@@ -60,8 +63,9 @@ def infer_scalar_type(value: Any) -> str:
         except ValueError:
             pass
         try:
-            float(s)
-            return "float"
+            num = float(s)
+            if math.isfinite(num):
+                return "float"
         except ValueError:
             pass
         try:

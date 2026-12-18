@@ -9,7 +9,7 @@ from .loader import Dataset, infer_column_type, is_null, try_parse_number
 
 
 def _sqlite_affinity(inferred: str) -> str:
-    if inferred == "int":
+    if inferred in {"int", "bool"}:
         return "INTEGER"
     if inferred == "float":
         return "REAL"
@@ -19,6 +19,16 @@ def _sqlite_affinity(inferred: str) -> str:
 def _coerce_value(value: Any, inferred: str) -> Any:
     if is_null(value):
         return None
+    if inferred == "bool":
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, str):
+            lowered = value.strip().lower()
+            if lowered == "true":
+                return 1
+            if lowered == "false":
+                return 0
+        return str(value)
     if inferred == "int":
         num = try_parse_number(value)
         return int(num) if num is not None else str(value)
@@ -32,11 +42,17 @@ def run_sql_query(
     datasets: list[Dataset], query: str
 ) -> tuple[list[str], list[tuple[Any, ...]]]:
     conn = sqlite3.connect(":memory:")
+    seen_tables: set[str] = set()
     try:
         for ds in datasets:
+            if not ds.columns:
+                raise ValueError(f"Dataset '{ds.name}' has no columns to load into SQLite")
             table_name = "".join(
                 ch if (ch.isalnum() or ch == "_") else "_" for ch in ds.name
             )
+            if table_name in seen_tables:
+                raise ValueError(f"Duplicate SQLite table name '{table_name}'")
+            seen_tables.add(table_name)
             col_types = {
                 col: infer_column_type([r.get(col) for r in ds.rows])
                 for col in ds.columns

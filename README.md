@@ -15,11 +15,12 @@ Zero-dependency Python CLI and library for profiling CSV/JSON/JSONL datasets, de
 git clone https://github.com/shreyasrajsingh/querylens.git
 cd querylens
 
-# Profile a CSV or JSONL file
+# Profile a CSV or JSONL file (optionally filtering columns)
 PYTHONPATH=src python3 -m querylens profile data.csv
+PYTHONPATH=src python3 -m querylens profile data.csv --columns id,amount
 
-# Compare baseline vs candidate datasets in CI
-PYTHONPATH=src python3 -m querylens diff v1.jsonl v2.jsonl --fail-on-breaking
+# Compare baseline vs candidate datasets in CI (with optional numeric mean-shift check)
+PYTHONPATH=src python3 -m querylens diff v1.jsonl v2.jsonl --fail-on-breaking --mean-threshold 20
 
 # Run SQL across multiple files
 PYTHONPATH=src python3 -m querylens sql \
